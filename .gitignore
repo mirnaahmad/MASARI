@@ -49,3 +49,7 @@ dist-check*/
 .tmp/
 .env
 *.log
+.tmp/
+dist/
+dist-check/
+dist-check2/
