@@ -41,3 +41,11 @@ example
 # generated native folders
 /ios
 /android
+# تجاهل المكتبات والملفات المؤقتة ومجلدات البناء
+node_modules/
+.expo/
+dist/
+dist-check*/
+.tmp/
+.env
+*.log
