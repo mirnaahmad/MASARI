@@ -53,3 +53,4 @@ dist-check*/
 dist/
 dist-check/
 dist-check2/
+printf "\n.vscode/\nAGENTS.md\n" >> .gitignore
