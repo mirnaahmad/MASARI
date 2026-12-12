@@ -154,7 +154,7 @@ const styles = StyleSheet.create({
   boldText: {
     fontWeight: '600',
   },
-  note: {
+  note: { 
     textAlign: 'center',
   },
   actions: {

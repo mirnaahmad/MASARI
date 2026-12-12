@@ -9,6 +9,9 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { colors } from '@/theme';
 import { cairoFonts } from '@/theme/fonts';
 import { AuthProvider } from '@/context/auth';
+import { ComplaintsProvider } from '@/context/complaints';
+import { NotificationsProvider } from '@/context/notifications';
+import { WalletProvider } from '@/context/wallet';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
@@ -30,12 +33,18 @@ export default function RootLayout() {
       <StatusBar style="dark" />
       <View style={{ flex: 1, backgroundColor: colors.bgPrimary }}>
         <AuthProvider>
-          <Stack
-            screenOptions={{
-              headerShown: false,
-              contentStyle: { backgroundColor: colors.bgPrimary },
-            }}
-          />
+          <WalletProvider>
+            <ComplaintsProvider>
+              <NotificationsProvider>
+                <Stack
+                  screenOptions={{
+                    headerShown: false,
+                    contentStyle: { backgroundColor: colors.bgPrimary },
+                  }}
+                />
+              </NotificationsProvider>
+            </ComplaintsProvider>
+          </WalletProvider>
         </AuthProvider>
       </View>
     </SafeAreaProvider>

@@ -4,6 +4,8 @@ import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { Icon } from '@/components/icon';
 import { Screen } from '@/components/ui/screen';
 import { AppText } from '@/components/ui/text';
+import { useWallet } from '@/context/wallet';
+import { formatDateTime } from '@/data/format';
 import {
   CURRENCY,
   formatMoney,
@@ -11,21 +13,13 @@ import {
   getRoute,
   getStop,
   trips,
-  walletBalance,
-  walletTransactions,
 } from '@/data/mock';
 import { bottomTabInset, colors, fontFamily, radius, shadow, spacing } from '@/theme';
 
-function formatDate(iso: string): string {
-  const date = new Date(iso);
-  const day = String(date.getDate()).padStart(2, '0');
-  const month = String(date.getMonth() + 1).padStart(2, '0');
-  const hours = String(date.getHours()).padStart(2, '0');
-  const minutes = String(date.getMinutes()).padStart(2, '0');
-  return `${day}/${month} · ${hours}:${minutes}`;
-}
-
 export default function TicketsTab() {
+  const { balance, transactions } = useWallet();
+  const lastTopUp = transactions.find((txn) => txn.kind === 'topup');
+
   return (
     <Screen edges={['top']}>
       <ScrollView
@@ -42,7 +36,7 @@ export default function TicketsTab() {
                 رصيد المحفظة
               </AppText>
               <AppText variant="display" color={colors.textOnInverse}>
-                {formatMoney(walletBalance)}
+                {formatMoney(balance)}
               </AppText>
             </View>
             <View style={styles.walletIcon}>
@@ -52,15 +46,15 @@ export default function TicketsTab() {
 
           <View style={styles.walletMeta}>
             <AppText variant="caption" color={colors.textOnInverseMuted}>
-              آخر شحن: {formatMoney(10000)}
+              آخر شحن: {formatMoney(lastTopUp?.amount ?? 0)}
             </AppText>
             <Pressable
               accessibilityRole="button"
-              onPress={() => router.push('/tickets')}
+              onPress={() => router.push('/wallet')}
               style={styles.topupChip}>
               <Icon name="plus" size={14} color={colors.textPrimary} />
               <AppText variant="caption" style={styles.boldText}>
-                شحن
+                شحن الرصيد
               </AppText>
             </Pressable>
           </View>
@@ -90,7 +84,7 @@ export default function TicketsTab() {
                     الخط {route?.number} — {(to ?? from)?.area}
                   </AppText>
                   <AppText variant="caption">
-                    {formatDate(trip.startedAt)} · {from?.name} ← {to?.name}
+                    {formatDateTime(trip.startedAt)} · {from?.name} ← {to?.name}
                   </AppText>
                 </View>
 
@@ -107,10 +101,15 @@ export default function TicketsTab() {
 
         <View style={styles.sectionHeader}>
           <AppText variant="h2">آخر العمليات</AppText>
+          <Pressable accessibilityRole="button" onPress={() => router.push('/wallet')}>
+            <AppText variant="caption" color={colors.textSecondary}>
+              عرض الكل
+            </AppText>
+          </Pressable>
         </View>
 
         <View style={styles.list}>
-          {walletTransactions.slice(0, 4).map((txn) => {
+          {transactions.slice(0, 4).map((txn) => {
             const positive = txn.amount > 0;
             return (
               <View key={txn.id} style={styles.txnRow}>

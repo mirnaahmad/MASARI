@@ -6,21 +6,27 @@ import { Button } from '@/components/ui/button';
 import { Screen } from '@/components/ui/screen';
 import { AppText } from '@/components/ui/text';
 import { useAuth } from '@/context/auth';
-import { currentUser, formatMoney, walletBalance } from '@/data/mock';
+import { useWallet } from '@/context/wallet';
+import { currentUser, formatMoney } from '@/data/mock';
 import { bottomTabInset, colors, radius, shadow, spacing } from '@/theme';
 
-type Row = { label: string; icon: IconName; available?: boolean };
+type Row = {
+  label: string;
+  icon: IconName;
+  href?: '/wallet' | '/complaints' | '/notifications' | '/day-pass';
+};
 
 const rows: Row[] = [
-  { label: 'المحفظة والتذاكر', icon: 'wallet', available: true },
-  { label: 'الشكاوى', icon: 'message' },
-  { label: 'الإشعارات', icon: 'bell' },
-  { label: 'الإعدادات', icon: 'refresh' },
+  { label: 'المحفظة والرصيد', icon: 'wallet', href: '/wallet' },
+  { label: 'الشكاوى', icon: 'message', href: '/complaints' },
+  { label: 'الإشعارات', icon: 'bell', href: '/notifications' },
+  { label: 'التذكرة اليومية', icon: 'ticket', href: '/day-pass' },
 ];
 
 export default function AccountTab() {
   const router = useRouter();
   const { user, signOut } = useAuth();
+  const { balance } = useWallet();
 
   const name = user?.name ?? currentUser.name;
   const phone = user?.phone ?? currentUser.phone;
@@ -56,36 +62,33 @@ export default function AccountTab() {
               الرصيد
             </AppText>
             <AppText variant="bodySm" color={colors.textAccentOnInverse}>
-              {formatMoney(walletBalance)}
+              {formatMoney(balance)}
             </AppText>
           </View>
         </View>
 
         <View style={styles.list}>
-          {rows.map((row) => {
-            const onPress = row.available ? () => router.push('/tickets') : undefined;
-            return (
-              <Pressable
-                key={row.label}
-                disabled={!row.available}
-                onPress={onPress}
-                style={({ pressed }) => [styles.row, pressed && styles.pressed]}>
-                <View style={styles.rowIcon}>
-                  <Icon name={row.icon} size={20} color={colors.textPrimary} />
-                </View>
-                <AppText variant="bodySm" style={styles.flex}>
-                  {row.label}
+          {rows.map((row) => (
+            <Pressable
+              key={row.label}
+              disabled={!row.href}
+              onPress={row.href ? () => router.push(row.href!) : undefined}
+              style={({ pressed }) => [styles.row, pressed && styles.pressed]}>
+              <View style={styles.rowIcon}>
+                <Icon name={row.icon} size={20} color={colors.textPrimary} />
+              </View>
+              <AppText variant="bodySm" style={styles.flex}>
+                {row.label}
+              </AppText>
+              {row.href ? (
+                <Icon name="chevron" size={18} color={colors.textSecondary} />
+              ) : (
+                <AppText variant="caption" color={colors.textSecondary}>
+                  قريباً
                 </AppText>
-                {row.available ? (
-                  <Icon name="chevron" size={18} color={colors.textSecondary} />
-                ) : (
-                  <AppText variant="caption" color={colors.textSecondary}>
-                    قريباً
-                  </AppText>
-                )}
-              </Pressable>
-            );
-          })}
+              )}
+            </Pressable>
+          ))}
         </View>
 
         <Button
@@ -125,6 +128,10 @@ const styles = StyleSheet.create({
     backgroundColor: colors.bgAccent,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  phone: {
+    writingDirection: 'ltr',
+    textAlign: 'right',
   },
   balancePill: {
     backgroundColor: colors.bgInverse,

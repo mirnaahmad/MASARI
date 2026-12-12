@@ -7,7 +7,8 @@ import { LeafletMap, type MapMarker } from '@/components/map/leaflet-map';
 import { Icon } from '@/components/icon';
 import { Button } from '@/components/ui/button';
 import { AppText } from '@/components/ui/text';
-import { buses, formatMoney, getRoute, routes, stops, walletBalance } from '@/data/mock';
+import { useWallet } from '@/context/wallet';
+import { buses, formatMoney, getRoute, routes, stops } from '@/data/mock';
 import { useUserLocation } from '@/hooks/use-user-location';
 import { colors, fontFamily, radius, shadow, spacing } from '@/theme';
 
@@ -17,6 +18,7 @@ export default function RouteDetailsRoute() {
   const { height } = useWindowDimensions();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { coords } = useUserLocation();
+  const { balance, payFare } = useWallet();
 
   const route = getRoute(String(id)) ?? routes[0];
   const routeStops = useMemo(
@@ -27,6 +29,17 @@ export default function RouteDetailsRoute() {
     [route],
   );
   const bus = buses.find((item) => item.routeId === route.id) ?? buses[0];
+  const insufficient = balance < route.fare;
+
+  const startTrip = () => {
+    if (insufficient) {
+      router.push('/wallet');
+      return;
+    }
+
+    payFare(route.fare, `رحلة الخط ${route.number} — ${route.to}`);
+    router.push(`/trip/${route.id}`);
+  };
 
   // Keep a stable object so the map is not re-fitted on every render.
   const fitPadding = useMemo(() => ({ bottom: Math.round(height * 0.46) }), [height]);
@@ -99,7 +112,7 @@ export default function RouteDetailsRoute() {
               رقم اللوحة {bus.plate} · {route.seatsTaken}/{route.capacity} راكب
             </AppText>
             <AppText variant="caption" style={styles.boldText}>
-              {formatMoney(walletBalance)}
+              رصيدك {formatMoney(balance)}
             </AppText>
           </View>
 
@@ -127,10 +140,20 @@ export default function RouteDetailsRoute() {
           </View>
         </ScrollView>
 
+        {insufficient ? (
+          <View style={styles.insufficient}>
+            <Icon name="alert" size={16} color={colors.statusError} />
+            <AppText variant="caption" color={colors.statusError} style={styles.flex}>
+              الرصيد غير كافٍ لتغطية الأجرة. يرجى شحن المحفظة للمتابعة.
+            </AppText>
+          </View>
+        ) : null}
+
         <Button
-          title="ابدأ الرحلة"
+          title={insufficient ? 'شحن الرصيد' : 'ابدأ الرحلة'}
           variant="accent"
-          onPress={() => router.push(`/trip/${route.id}`)}
+          icon={insufficient ? 'plus' : undefined}
+          onPress={startTrip}
         />
       </View>
     </View>
@@ -227,6 +250,15 @@ const styles = StyleSheet.create({
     backgroundColor: colors.bgAccent,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  insufficient: {
+    flexDirection: 'row-reverse',
+    alignItems: 'center',
+    gap: spacing.sm,
+    backgroundColor: colors.statusErrorSubtle,
+    borderRadius: radius.md,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
   },
   timeline: {
     gap: 0,

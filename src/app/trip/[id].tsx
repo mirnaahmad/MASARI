@@ -8,7 +8,8 @@ import { Icon } from '@/components/icon';
 import { LeafletMap, type MapMarker } from '@/components/map/leaflet-map';
 import { Button } from '@/components/ui/button';
 import { AppText } from '@/components/ui/text';
-import { buses, formatMoney, getRoute, routes, stops, walletBalance } from '@/data/mock';
+import { useWallet } from '@/context/wallet';
+import { buses, formatMoney, getRoute, routes, stops } from '@/data/mock';
 import { useUserLocation } from '@/hooks/use-user-location';
 import { colors, fontFamily, radius, shadow, spacing } from '@/theme';
 
@@ -20,6 +21,7 @@ export default function TripRoute() {
   const { height } = useWindowDimensions();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { coords } = useUserLocation();
+  const { balance } = useWallet();
 
   const route = getRoute(String(id)) ?? routes[0];
   const bus = buses.find((item) => item.routeId === route.id) ?? buses[0];
@@ -102,7 +104,7 @@ export default function TripRoute() {
         <View style={styles.infoRow}>
           <View style={styles.flex}>
             <AppText variant="bodySm">{route.name}</AppText>
-            <AppText variant="caption">{formatMoney(route.fare)} · الرصيد {formatMoney(walletBalance)}</AppText>
+            <AppText variant="caption">{formatMoney(route.fare)} · الرصيد {formatMoney(balance)}</AppText>
           </View>
           <View style={styles.busBadge}>
             <Icon name="bus" size={16} color={colors.textPrimary} />

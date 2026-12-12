@@ -113,16 +113,6 @@ export default function LoginScreen() {
               variant="secondary"
               onPress={() => router.push('/auth/signup')}
             />
-
-            <Pressable
-              accessibilityRole="button"
-              hitSlop={8}
-              onPress={() => router.replace('/location')}
-              style={styles.guest}>
-              <AppText variant="caption" color={colors.textSecondary}>
-                المتابعة كزائر
-              </AppText>
-            </Pressable>
           </View>
         </ScrollView>
       </KeyboardAvoidingView>
@@ -178,8 +168,5 @@ const styles = StyleSheet.create({
     flex: 1,
     height: StyleSheet.hairlineWidth,
     backgroundColor: colors.borderSubtle,
-  },
-  guest: {
-    alignSelf: 'center',
   },
 });

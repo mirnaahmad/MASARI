@@ -19,9 +19,16 @@ type TextFieldProps = {
   icon?: IconName;
   error?: string;
   secure?: boolean;
+  multiline?: boolean;
 } & Pick<
   TextInputProps,
-  'keyboardType' | 'autoCapitalize' | 'autoComplete' | 'textContentType' | 'maxLength' | 'returnKeyType'
+  | 'keyboardType'
+  | 'autoCapitalize'
+  | 'autoComplete'
+  | 'textContentType'
+  | 'maxLength'
+  | 'returnKeyType'
+  | 'numberOfLines'
 >;
 
 export function TextField({
@@ -32,12 +39,14 @@ export function TextField({
   icon,
   error,
   secure = false,
+  multiline = false,
   keyboardType,
   autoCapitalize,
   autoComplete,
   textContentType,
   maxLength,
   returnKeyType,
+  numberOfLines,
 }: TextFieldProps) {
   const [focused, setFocused] = useState(false);
   const [hidden, setHidden] = useState(secure);
@@ -51,10 +60,18 @@ export function TextField({
       <View
         style={[
           styles.field,
+          multiline && styles.fieldMultiline,
           focused && styles.fieldFocused,
           error ? styles.fieldError : null,
         ]}>
-        {icon ? <Icon name={icon} size={20} color={colors.textSecondary} /> : null}
+        {icon ? (
+          <Icon
+            name={icon}
+            size={20}
+            color={colors.textSecondary}
+            style={multiline ? styles.iconTop : undefined}
+          />
+        ) : null}
 
         <TextInput
           value={value}
@@ -68,9 +85,12 @@ export function TextField({
           textContentType={textContentType}
           maxLength={maxLength}
           returnKeyType={returnKeyType}
+          multiline={multiline}
+          numberOfLines={numberOfLines}
+          textAlignVertical={multiline ? 'top' : 'center'}
           onFocus={() => setFocused(true)}
           onBlur={() => setFocused(false)}
-          style={styles.input}
+          style={[styles.input, multiline && styles.inputMultiline]}
         />
 
         {secure ? (
@@ -118,6 +138,12 @@ const styles = StyleSheet.create({
   fieldFocused: {
     borderColor: colors.bgInverse,
   },
+  fieldMultiline: {
+    alignItems: 'flex-start',
+  },
+  iconTop: {
+    marginTop: spacing.md,
+  },
   fieldError: {
     borderColor: colors.statusError,
   },
@@ -129,5 +155,9 @@ const styles = StyleSheet.create({
     textAlign: 'right',
     writingDirection: 'rtl',
     paddingVertical: spacing.sm,
+  },
+  inputMultiline: {
+    minHeight: 96,
+    paddingTop: spacing.md,
   },
 });

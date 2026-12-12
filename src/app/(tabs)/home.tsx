@@ -7,7 +7,8 @@ import { Screen } from '@/components/ui/screen';
 import { SectionHeader } from '@/components/ui/section';
 import { AppText } from '@/components/ui/text';
 import { useAuth } from '@/context/auth';
-import { currentUser, distanceKm, formatMoney, HOMS_CENTER, stops, walletBalance } from '@/data/mock';
+import { useWallet } from '@/context/wallet';
+import { currentUser, distanceKm, formatMoney, HOMS_CENTER, stops } from '@/data/mock';
 import { useUserLocation } from '@/hooks/use-user-location';
 import {
   bottomTabInset,
@@ -28,6 +29,7 @@ const quickLinks: { label: string; icon: IconName }[] = [
 export default function HomeScreen() {
   const router = useRouter();
   const { user } = useAuth();
+  const { balance } = useWallet();
   const { coords } = useUserLocation();
 
   const position = coords ?? HOMS_CENTER;
@@ -55,11 +57,12 @@ export default function HomeScreen() {
 
           <Pressable
             accessibilityRole="button"
-            onPress={() => router.push('/tickets')}
+            accessibilityLabel={`المحفظة، الرصيد ${formatMoney(balance)}`}
+            onPress={() => router.push('/wallet')}
             style={({ pressed }) => [styles.walletChip, pressed && styles.pressed]}>
             <Icon name="wallet" size={18} color={colors.textPrimary} />
             <AppText variant="bodySm" style={styles.boldText}>
-              {formatMoney(walletBalance)}
+              {formatMoney(balance)}
             </AppText>
           </Pressable>
         </View>

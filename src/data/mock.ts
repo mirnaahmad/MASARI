@@ -34,6 +34,9 @@ export const currentUser = {
 
 export const walletBalance = 12000;
 
+/** Flat price of a one-day unlimited pass. */
+export const DAY_PASS_PRICE = 10000;
+
 export const stops: Stop[] = [
   {
     id: 's_uni',
